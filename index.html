@@ -1,0 +1,1208 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistem Rental PlayStation</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+
+        .auth-container, .card, .rental-form, .admin-section, .profile-section {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 25px;
+        }
+        
+        .auth-container {
+            max-width: 500px;
+            margin: 0 auto 30px;
+        }
+
+        /* Navigasi Sederhana Login/Daftar */
+        .tab-links {
+            text-align: center;
+            margin-top: 15px; /* Lebih kecil, terlihat seperti link bantuan */
+            padding-top: 0;
+            border-top: none;
+        }
+
+        .tab-link {
+            color: #667eea;
+            text-decoration: none;
+            font-size: 14px;
+            font-weight: bold;
+            margin: 0;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+
+        .tab-link:hover {
+            color: #764ba2;
+            text-decoration: underline;
+        }
+        /* End Navigasi */
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 10px; 
+            color: #333;
+            font-weight: 500;
+            font-size: 1.05em;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 14px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+            margin-top: 25px; 
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f0f0f0;
+            color: #333;
+            margin-top: 10px;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .dashboard {
+            display: none;
+        }
+
+        .dashboard.active {
+            display: block;
+        }
+
+        .dashboard-header {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 25px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+        }
+
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #667eea, #764ba2);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            font-weight: bold;
+        }
+
+        /* --- Admin Dashboard Stats Styling --- */
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); 
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 25px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+            text-align: center;
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card .stat-number {
+            font-size: 2.5em; 
+            font-weight: 700;
+            color: #667eea; 
+            margin-bottom: 5px;
+        }
+
+        .stat-card .stat-label {
+            font-size: 0.9em;
+            color: #555;
+            font-weight: 500;
+        }
+
+        .stat-card.pendapatan { 
+            background: linear-gradient(45deg, #4caf50, #8bc34a); 
+            color: white;
+        }
+        .stat-card.pendapatan .stat-number,
+        .stat-card.pendapatan .stat-label {
+            color: white; 
+        }
+
+        .stat-card:not(.pendapatan) .stat-number {
+            color: #667eea; 
+        }
+        /* --- End Stats Styling --- */
+        
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .card h3 {
+            color: #667eea;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .icon {
+            font-size: 24px;
+        }
+
+        .ps-list {
+            list-style: none;
+        }
+
+        .ps-item {
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Status Colors */
+        .status {
+            padding: 5px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            color: white;
+        }
+
+        .ps-item.tersedia, .status.tersedia {
+            border-color: #4caf50;
+            background: #4caf50;
+        }
+
+        .ps-item.disewa, .status.disewa {
+            border-color: #ff9800;
+            background: #ff9800;
+        }
+
+        .ps-item.maintenance, .status.maintenance {
+            border-color: #f44336;
+            background: #f44336;
+        }
+        
+        .ps-item.tersedia { background: #f1f8f4; }
+        .ps-item.disewa { background: #fff8f0; }
+        .ps-item.maintenance { background: #ffebee; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: left;
+            border-bottom: 1px solid #e0e0e0;
+        }
+
+        th {
+            background: #f5f5f5;
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 13px;
+            margin-right: 5px;
+            transition: opacity 0.3s;
+        }
+
+        .action-btn:hover { opacity: 0.8; }
+
+        .btn-edit { background: #2196F3; color: white; }
+        .btn-delete { background: #f44336; color: white; }
+        .btn-return { background: #4caf50; color: white; }
+        .btn-view-struk { background: #9c27b0; color: white; }
+
+        .hidden { display: none; }
+
+        /* Modal/Struk Styling (Simple) */
+        .modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 30px;
+            border-radius: 10px;
+            max-width: 400px;
+            width: 90%;
+            position: relative;
+        }
+        
+        .struk-header { text-align: center; margin-bottom: 20px; }
+        .struk-detail { border-top: 1px dashed #ccc; padding-top: 10px; }
+        .struk-detail p { display: flex; justify-content: space-between; margin-bottom: 5px; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><span style="font-size: 32px;">🎮</span> Sistem Rental PlayStation</h1>
+            <p>Kelola rental PS Anda dengan mudah</p>
+        </header>
+
+        <div id="authSection" class="auth-container">
+            <form id="loginForm" onsubmit="handleLogin(event)"> 
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="loginUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="loginPassword" required>
+                </div>
+                
+                <button type="submit" class="btn btn-primary">Login</button>
+                
+                <div class="tab-links">
+                    <p style="font-size: 14px; color: #555;">
+                        Belum punya akun? 
+                        <a class="tab-link" onclick="showTab('register')">Daftar di sini</a>
+                    </p>
+                </div>
+            </form>
+
+            <form id="registerForm" class="hidden" onsubmit="registerPelanggan(event)">
+                <div class="form-group">
+                    <label>Nama Lengkap</label>
+                    <input type="text" id="regNama" required>
+                </div>
+                <div class="form-group">
+                    <label>Username</label>
+                    <input type="text" id="regUsername" required>
+                </div>
+                <div class="form-group">
+                    <label>Password</label>
+                    <input type="password" id="regPassword" required>
+                </div>
+                <div class="form-group">
+                    <label>Email</label>
+                    <input type="email" id="regEmail" required>
+                </div>
+                <div class="form-group">
+                    <label>Telepon</label>
+                    <input type="tel" id="regTelepon" required>
+                </div>
+                <button type="submit" class="btn btn-primary">Daftar</button>
+                
+                <div class="tab-links">
+                    <p style="font-size: 14px; color: #555;">
+                        Sudah punya akun? 
+                        <a class="tab-link" onclick="showTab('login')">Login di sini</a>
+                    </p>
+                </div>
+            </form>
+        </div>
+
+        <div id="pelangganDashboard" class="dashboard">
+            <div class="dashboard-header">
+                <div class="user-info" onclick="showProfile()">
+                    <div class="user-avatar" id="userAvatar">P</div>
+                    <div>
+                        <h3 id="userName">Pelanggan</h3>
+                        <p style="color: #666;">Member</p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width: auto;" onclick="logout()">Logout</button>
+            </div>
+
+            <div id="profileSection" class="profile-section hidden">
+                <h3 style="color: #667eea; margin-bottom: 20px;">👤 Kelola Data Diri</h3>
+                <form onsubmit="updateProfile(event)">
+                    <div class="form-group">
+                        <label>Nama Lengkap</label>
+                        <input type="text" id="profileNama" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Username (Tidak dapat diubah)</label>
+                        <input type="text" id="profileUsername" disabled>
+                    </div>
+                    <div class="form-group">
+                        <label>Email</label>
+                        <input type="email" id="profileEmail" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Telepon</label>
+                        <input type="tel" id="profileTelepon" required>
+                    </div>
+                    <div class="form-group">
+                        <label>Ganti Password (isi untuk mengganti)</label>
+                        <input type="password" id="profilePassword">
+                    </div>
+                    <button type="submit" class="btn btn-primary">Simpan Perubahan</button>
+                </form>
+            </div>
+            
+            <div id="mainPelangganContent">
+                <div class="grid">
+                    <div class="card">
+                        <h3><span class="icon">🎮</span> Daftar PlayStation</h3>
+                        <ul class="ps-list" id="psList"></ul>
+                    </div>
+
+                    <div class="card">
+                        <h3><span class="icon">📋</span> Rental Saya Aktif</h3>
+                        <div id="myRentals"></div>
+                    </div>
+                </div>
+
+                <div class="rental-form">
+                    <h3 style="color: #667eea; margin-bottom: 20px;">🎯 Pemesanan Baru</h3>
+                    <form onsubmit="melakukanPemesanan(event)">
+                        <div class="form-group">
+                            <label>Pilih PlayStation</label>
+                            <select id="selectPS" required></select>
+                        </div>
+                        <div class="form-group">
+                            <label>Jenis PS (Harga per jam)</label>
+                            <select id="jenisPS" disabled>
+                                <option value="PS4">PS4 - Rp 5.000</option>
+                                <option value="PS5">PS5 - Rp 10.000</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label>Durasi (Jam)</label>
+                            <input type="number" id="durasi" min="1" value="1" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Metode Pembayaran</label>
+                            <select id="metodeBayar" required>
+                                <option value="Tunai">Tunai</option>
+                                <option value="Transfer">Transfer Bank</option>
+                                <option value="E-wallet">E-wallet</option>
+                            </select>
+                        </div>
+                        <p style="margin-bottom: 15px;">Total Biaya: <strong id="totalBiayaDisplay">Rp 5.000</strong></p>
+                        <button type="submit" class="btn btn-primary">Pesan & Bayar</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div id="adminDashboard" class="dashboard">
+            <div class="dashboard-header">
+                <div class="user-info">
+                    <div class="user-avatar">A</div>
+                    <div>
+                        <h3>Admin</h3>
+                        <p style="color: #666;">Administrator</p>
+                    </div>
+                </div>
+                <button class="btn btn-secondary" style="width: auto;" onclick="logout()">Logout</button>
+            </div>
+
+            <div class="stats">
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPS">0</div>
+                    <div class="stat-label">Total PlayStation</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalPelanggan">0</div>
+                    <div class="stat-label">Total Pelanggan</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-number" id="totalRental">0</div>
+                    <div class="stat-label">Rental Aktif</div>
+                </div>
+                 <div class="stat-card pendapatan">
+                    <div class="stat-number" id="totalPendapatan">Rp 0</div>
+                    <div class="stat-label">Total Pendapatan (Selesai)</div>
+                </div>
+            </div>
+
+            <div class="admin-section">
+                <h2>📋 Kelola Data Pelanggan</h2>
+                <button class="btn btn-primary" onclick="showPelangganModal()" style="margin-bottom: 20px; width: auto;">+ Tambah Pelanggan</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nama</th>
+                            <th>Username</th>
+                            <th>Email</th>
+                            <th>Telepon</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="pelangganTable"></tbody>
+                </table>
+            </div>
+
+            <div class="admin-section">
+                <h2>🎮 Kelola PlayStation</h2>
+                <button class="btn btn-primary" onclick="showPSModal()" style="margin-bottom: 20px; width: auto;">+ Tambah PS</button>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nomor PS</th>
+                            <th>Jenis</th>
+                            <th>Status</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="psTable"></tbody>
+                </table>
+            </div>
+
+            <div class="admin-section">
+                <h2>📊 Laporan Transaksi</h2>
+                <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                    <input type="text" id="filterTanggal" placeholder="Filter Tanggal (Contoh: 17/11/2025)" style="width: 250px;">
+                    <button class="btn btn-secondary" onclick="loadAdminData()" style="width: auto; margin-top: 0;">Filter/Refresh</button>
+                    <button class="btn btn-edit" onclick="printLaporan()" style="width: auto; margin-top: 0;">Export Laporan</button>
+                </div>
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Pelanggan</th>
+                            <th>PS</th>
+                            <th>Durasi</th>
+                            <th>Total</th>
+                            <th>Status</th>
+                            <th>Tgl Sewa</th>
+                            <th>Aksi</th>
+                        </tr>
+                    </thead>
+                    <tbody id="transaksiTable"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <div id="modalContainer"></div>
+
+    <div id="strukModal" class="modal hidden" onclick="this.style.display = 'none';" style="display: none;">
+        <div class="modal-content" onclick="event.stopPropagation()">
+            <div id="strukContent"></div>
+            <button class="btn btn-secondary" style="margin-top: 20px;" onclick="printStruk()">Cetak Struk</button>
+        </div>
+    </div>
+
+    <script>
+        // --- Data Persistence and Initialization ---
+        let currentUser = null;
+        let users = [];
+        let playStations = [];
+        let rentals = [];
+        // selectedLoginRole tidak diperlukan lagi karena login ditentukan oleh kredensial
+
+        function loadData() {
+            // Load data from localStorage or initialize with defaults
+            users = JSON.parse(localStorage.getItem('users')) || [];
+            rentals = JSON.parse(localStorage.getItem('rentals')) || [];
+            playStations = JSON.parse(localStorage.getItem('playStations')) || [
+                { id: 1, nomor: 'PS-001', jenis: 'PS4', status: 'tersedia' },
+                { id: 2, nomor: 'PS-002', jenis: 'PS5', status: 'tersedia' },
+                { id: 3, nomor: 'PS-003', jenis: 'PS4', status: 'tersedia' },
+                { id: 4, nomor: 'PS-004', jenis: 'PS5', status: 'disewa' }
+            ];
+        }
+
+        function saveData() {
+            localStorage.setItem('users', JSON.stringify(users));
+            localStorage.setItem('playStations', JSON.stringify(playStations));
+            localStorage.setItem('rentals', JSON.stringify(rentals));
+        }
+
+        // Initialize data on load
+        loadData();
+
+        // --- Utility Functions ---
+        function formatRupiah(number) {
+            return `Rp ${number.toLocaleString('id-ID')}`;
+        }
+        
+        function getHargaPerJam(jenis) {
+            return jenis === 'PS5' ? 10000 : 5000;
+        }
+
+        // --- UI Logic ---
+
+        // Fungsi showTab disederhanakan hanya untuk toggle Login dan Register
+        function showTab(tab) {
+            document.getElementById('loginForm').classList.add('hidden');
+            document.getElementById('registerForm').classList.add('hidden');
+
+            if (tab === 'login') {
+                document.getElementById('loginForm').classList.remove('hidden');
+            } else if (tab === 'register') {
+                document.getElementById('registerForm').classList.remove('hidden');
+            }
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('authSection').style.display = 'block';
+            document.getElementById('pelangganDashboard').classList.remove('active');
+            document.getElementById('adminDashboard').classList.remove('active');
+            showTab('login'); // Kembali ke form login
+        }
+
+        // --- AUTHENTICATION ---
+
+        function registerPelanggan(e) {
+            e.preventDefault();
+            if (users.some(u => u.username === document.getElementById('regUsername').value)) {
+                alert('Username sudah digunakan!');
+                return;
+            }
+
+            const user = {
+                id: Date.now(),
+                nama: document.getElementById('regNama').value,
+                username: document.getElementById('regUsername').value,
+                password: document.getElementById('regPassword').value, 
+                email: document.getElementById('regEmail').value,
+                telepon: document.getElementById('regTelepon').value,
+                role: 'pelanggan'
+            };
+            users.push(user);
+            saveData();
+            alert('Registrasi berhasil! Silakan login.');
+            showTab('login');
+            e.target.reset();
+        }
+
+        // Fungsi handleLogin akan mengecek role Admin dan Pelanggan
+        function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('loginUsername').value;
+            const password = document.getElementById('loginPassword').value;
+
+            // 1. Cek Kredensial Admin
+            if (username === 'admin' && password === 'admin123') {
+                currentUser = { username: 'admin', role: 'admin', nama: 'Admin Utama' };
+                document.getElementById('authSection').style.display = 'none';
+                document.getElementById('adminDashboard').classList.add('active');
+                loadAdminData();
+            } 
+            // 2. Cek Kredensial Pelanggan
+            else {
+                const user = users.find(u => u.username === username && u.password === password && u.role === 'pelanggan');
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('authSection').style.display = 'none';
+                    document.getElementById('pelangganDashboard').classList.add('active');
+                    document.getElementById('userName').textContent = user.nama;
+                    document.getElementById('userAvatar').textContent = user.nama.charAt(0).toUpperCase();
+                    loadPelangganData();
+                } else {
+                    alert('Login gagal! Periksa username dan password Anda.');
+                }
+            }
+            e.target.reset();
+        }
+
+        // --- PELANGGAN DASHBOARD LOGIC ---
+        
+        function showProfile() {
+            const profileSection = document.getElementById('profileSection');
+            const mainContent = document.getElementById('mainPelangganContent');
+            
+            if (profileSection.classList.contains('hidden')) {
+                profileSection.classList.remove('hidden');
+                mainContent.classList.add('hidden');
+                
+                document.getElementById('profileNama').value = currentUser.nama;
+                document.getElementById('profileUsername').value = currentUser.username;
+                document.getElementById('profileEmail').value = currentUser.email;
+                document.getElementById('profileTelepon').value = currentUser.telepon;
+                document.getElementById('profilePassword').value = '';
+            } else {
+                profileSection.classList.add('hidden');
+                mainContent.classList.remove('hidden');
+                loadPelangganData();
+            }
+        }
+        
+        function updateProfile(e) {
+            e.preventDefault();
+            const newPassword = document.getElementById('profilePassword').value;
+
+            const userIndex = users.findIndex(u => u.id === currentUser.id);
+            if (userIndex !== -1) {
+                users[userIndex].nama = document.getElementById('profileNama').value;
+                users[userIndex].email = document.getElementById('profileEmail').value;
+                users[userIndex].telepon = document.getElementById('profileTelepon').value;
+                if (newPassword) {
+                    users[userIndex].password = newPassword;
+                }
+                
+                currentUser = users[userIndex]; 
+                saveData();
+                alert('Data diri berhasil diupdate!');
+                document.getElementById('userName').textContent = currentUser.nama;
+                document.getElementById('userAvatar').textContent = currentUser.nama.charAt(0).toUpperCase();
+                showProfile(); 
+            }
+        }
+
+        function loadPelangganData() {
+            document.getElementById('profileSection').classList.add('hidden');
+            document.getElementById('mainPelangganContent').classList.remove('hidden');
+
+            const psList = document.getElementById('psList');
+            const selectPS = document.getElementById('selectPS');
+            psList.innerHTML = '';
+            selectPS.innerHTML = '<option value="" data-jenis="" data-harga="0">Pilih PlayStation</option>';
+            
+            playStations.forEach(ps => {
+                const li = document.createElement('li');
+                li.className = `ps-item ${ps.status}`;
+                li.innerHTML = `
+                    <div>
+                        <strong>${ps.nomor}</strong> - ${ps.jenis}
+                    </div>
+                    <span class="status ${ps.status}">${ps.status.toUpperCase()}</span>
+                `;
+                psList.appendChild(li);
+
+                if (ps.status === 'tersedia') {
+                    const option = document.createElement('option');
+                    option.value = ps.id;
+                    option.textContent = `${ps.nomor} - ${ps.jenis} (${formatRupiah(getHargaPerJam(ps.jenis))}/jam)`;
+                    option.dataset.jenis = ps.jenis;
+                    option.dataset.harga = getHargaPerJam(ps.jenis);
+                    selectPS.appendChild(option);
+                }
+            });
+
+            selectPS.onchange = function() {
+                const selectedOption = selectPS.options[selectPS.selectedIndex];
+                const jenis = selectedOption.dataset.jenis;
+                const harga = parseInt(selectedOption.dataset.harga) || 0;
+                document.getElementById('jenisPS').value = jenis;
+                updateTotalDisplay(document.getElementById('durasi').value, harga);
+            };
+
+            document.getElementById('durasi').oninput = function() {
+                const selectedOption = selectPS.options[selectPS.selectedIndex];
+                const harga = parseInt(selectedOption.dataset.harga) || 0;
+                updateTotalDisplay(this.value, harga);
+            };
+            
+            updateTotalDisplay(1, getHargaPerJam(document.getElementById('jenisPS').value));
+            
+            const myRentals = document.getElementById('myRentals');
+            const userRentals = rentals.filter(r => r.userId === currentUser.id && r.status === 'aktif');
+            
+            if (userRentals.length === 0) {
+                myRentals.innerHTML = '<p style="color: #999;">Belum ada rental aktif</p>';
+            } else {
+                myRentals.innerHTML = userRentals.map(r => {
+                    const ps = playStations.find(p => p.id === r.psId);
+                    return `
+                        <div class="ps-item">
+                            <div>
+                                <strong>${ps ? ps.nomor : 'PS Dihapus'}</strong> (${ps ? ps.jenis : 'N/A'})<br>
+                                ${r.durasi} jam - ${formatRupiah(r.total)}
+                            </div>
+                            <button class="action-btn btn-view-struk" onclick="showStruk(${r.id})">Struk</button>
+                            <button class="action-btn btn-return" onclick="mengembalikanPS(${r.id})">Kembalikan</button>
+                        </div>
+                    `;
+                }).join('');
+            }
+        }
+
+        function updateTotalDisplay(durasi, harga) {
+            const total = (parseInt(durasi) || 0) * harga;
+            document.getElementById('totalBiayaDisplay').textContent = formatRupiah(total);
+        }
+
+        function melakukanPemesanan(e) {
+            e.preventDefault();
+            const psId = parseInt(document.getElementById('selectPS').value);
+            const durasi = parseInt(document.getElementById('durasi').value);
+            const jenisPS = document.getElementById('jenisPS').value;
+            const metodeBayar = document.getElementById('metodeBayar').value;
+            
+            if (!psId) {
+                alert('Pilih PlayStation terlebih dahulu!');
+                return;
+            }
+
+            const harga = getHargaPerJam(jenisPS);
+            const total = durasi * harga;
+
+            if (confirm(`Konfirmasi Pemesanan:\nPS: ${playStations.find(p => p.id === psId).nomor}\nDurasi: ${durasi} jam\nTotal: ${formatRupiah(total)}\nPembayaran: ${metodeBayar}`)) {
+                const rental = {
+                    id: Date.now(),
+                    userId: currentUser.id,
+                    psId: psId,
+                    durasi: durasi,
+                    jenis: jenisPS,
+                    total: total,
+                    metodeBayar: metodeBayar,
+                    status: 'aktif',
+                    tanggalSewa: new Date().toLocaleString('id-ID'),
+                    tanggalKembali: ''
+                };
+
+                rentals.push(rental);
+                const ps = playStations.find(p => p.id === psId);
+                ps.status = 'disewa';
+
+                saveData();
+                alert(`Pemesanan berhasil!\nTotal: ${formatRupiah(total)}`);
+                showStruk(rental.id);
+                e.target.reset();
+                loadPelangganData();
+            }
+        }
+
+        function mengembalikanPS(rentalId) {
+            if (confirm('Konfirmasi pengembalian PS ini?')) {
+                const rental = rentals.find(r => r.id === rentalId);
+                const ps = playStations.find(p => p.id === rental.psId);
+                
+                rental.status = 'selesai';
+                rental.tanggalKembali = new Date().toLocaleString('id-ID');
+                
+                if (ps) {
+                    ps.status = 'tersedia';
+                }
+                
+                saveData();
+                alert('PlayStation berhasil dikembalikan dan transaksi selesai!');
+                loadPelangganData();
+            }
+        }
+
+        function showStruk(rentalId) {
+            const rental = rentals.find(r => r.id === rentalId);
+            const user = users.find(u => u.id === rental.userId);
+            const ps = playStations.find(p => p.id === rental.psId);
+            
+            const content = document.getElementById('strukContent');
+            content.innerHTML = `
+                <div class="struk-header">
+                    <h4>PS RENTAL</h4>
+                    <p style="font-size: 10px; margin-top: 5px;">${rental.tanggalSewa}</p>
+                </div>
+                <h5 style="margin-bottom: 15px;">INVOICE ID: ${rental.id}</h5>
+                <p>Pelanggan: <strong>${user.nama}</strong></p>
+                <p>Status: <span class="status ${rental.status}">${rental.status.toUpperCase()}</span></p>
+                <div class="struk-detail">
+                    <p>Unit PS:</p>
+                    <p><strong>${ps ? ps.nomor : 'Dihapus'} (${ps ? ps.jenis : 'N/A'})</strong></p>
+                </div>
+                <div class="struk-detail">
+                    <p>Harga/Jam:</p>
+                    <p>${formatRupiah(getHargaPerJam(rental.jenis))}</p>
+                </div>
+                <div class="struk-detail">
+                    <p>Durasi Sewa:</p>
+                    <p>${rental.durasi} Jam</p>
+                </div>
+                <div class="struk-detail">
+                    <p>Metode Bayar:</p>
+                    <p>${rental.metodeBayar}</p>
+                </div>
+                <div class="struk-detail" style="border-top: 2px solid black; padding-top: 15px;">
+                    <p style="font-size: 1.2em; font-weight: bold;">TOTAL BAYAR:</p>
+                    <p style="font-size: 1.2em; font-weight: bold;">${formatRupiah(rental.total)}</p>
+                </div>
+            `;
+            document.getElementById('strukModal').style.display = 'flex';
+        }
+        
+        function printStruk() {
+            const printContent = document.getElementById('strukContent').innerHTML;
+            const originalContents = document.body.innerHTML;
+                
+            // 1. Ganti konten body dengan struk
+            document.body.innerHTML = printContent;
+                
+            // 2. Panggil dialog cetak
+            window.print();
+                
+            // 3. Kembalikan konten asli (DOM lama)
+            document.body.innerHTML = originalContents;
+                
+            // 4. Tutup modal secara manual
+            document.getElementById('strukModal').style.display = 'none'; 
+                
+            // HAPUS BARIS DI BAWAH INI (Yang menyebabkan logout)
+            // window.location.reload(); 
+                
+            // Tambahkan langkah pemuatan ulang data dashboard
+            if (currentUser && currentUser.role === 'pelanggan') {
+                loadPelangganData();
+            }
+        }
+
+        // --- ADMIN DASHBOARD LOGIC ---
+
+        function loadAdminData() {
+            document.getElementById('totalPS').textContent = playStations.length;
+            document.getElementById('totalPelanggan').textContent = users.length;
+            document.getElementById('totalRental').textContent = rentals.filter(r => r.status === 'aktif').length;
+            
+            const totalPendapatan = rentals
+                                        .filter(r => r.status === 'selesai')
+                                        .reduce((sum, r) => sum + r.total, 0);
+            document.getElementById('totalPendapatan').textContent = formatRupiah(totalPendapatan);
+
+            const pelangganTable = document.getElementById('pelangganTable');
+            pelangganTable.innerHTML = users.map(user => `
+                <tr>
+                    <td>${user.nama}</td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>${user.telepon}</td>
+                    <td>
+                        <button class="action-btn btn-edit" onclick="showPelangganModal(${user.id})">Edit</button>
+                        <button class="action-btn btn-delete" onclick="hapusPelanggan(${user.id})">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const psTable = document.getElementById('psTable');
+            psTable.innerHTML = playStations.map(ps => `
+                <tr>
+                    <td>${ps.nomor}</td>
+                    <td>${ps.jenis}</td>
+                    <td><span class="status ${ps.status}">${ps.status.toUpperCase()}</span></td>
+                    <td>
+                        <button class="action-btn btn-edit" onclick="showPSModal(${ps.id})">Edit</button>
+                        <button class="action-btn btn-edit" onclick="updatePSStatus(${ps.id})">Ubah Status</button>
+                        <button class="action-btn btn-delete" onclick="hapusPS(${ps.id})">Hapus</button>
+                    </td>
+                </tr>
+            `).join('');
+
+            const transaksiTable = document.getElementById('transaksiTable');
+            let filteredRentals = rentals.sort((a, b) => b.id - a.id); 
+            
+            const filterTanggal = document.getElementById('filterTanggal').value;
+            if (filterTanggal) {
+                filteredRentals = filteredRentals.filter(r => r.tanggalSewa.includes(filterTanggal));
+            }
+
+            transaksiTable.innerHTML = filteredRentals.map(r => {
+                const user = users.find(u => u.id === r.userId);
+                const ps = playStations.find(p => p.id === r.psId);
+                return `
+                    <tr>
+                        <td>${user ? user.nama : 'N/A'}</td>
+                        <td>${ps ? ps.nomor : 'N/A'}</td>
+                        <td>${r.durasi} jam</td>
+                        <td>${formatRupiah(r.total)}</td>
+                        <td><span class="status ${r.status}">${r.status.toUpperCase()}</span></td>
+                        <td>${r.tanggalSewa.split(',')[0]}</td>
+                        <td>
+                            <button class="action-btn btn-view-struk" onclick="showStruk(${r.id})">Struk</button>
+                        </td>
+                    </tr>
+                `;
+            }).join('');
+        }
+        
+        function printLaporan() {
+            alert('Simulasi Export Laporan: Laporan transaksi akan dicetak.');
+        }
+
+        // --- CRUD Pelanggan (Admin) ---
+
+        function showPelangganModal(id = null) {
+            const pelanggan = id ? users.find(u => u.id === id) : {};
+            const isEdit = !!id;
+            
+            const modalHTML = `
+                <div class="modal" id="pelangganModal" onclick="closeModal()">
+                    <form class="modal-content" onsubmit="simpanPelanggan(event, ${id})" onclick="event.stopPropagation()">
+                        <h3 style="color: #667eea; margin-bottom: 20px;">${isEdit ? 'Edit Pelanggan' : 'Tambah Pelanggan Baru'}</h3>
+                        
+                        <div class="form-group">
+                            <label>Nama Lengkap</label>
+                            <input type="text" id="modalNama" value="${pelanggan.nama || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Username ${isEdit ? '(Tidak dapat diubah)' : ''}</label>
+                            <input type="text" id="modalUsername" value="${pelanggan.username || ''}" ${isEdit ? 'disabled' : 'required'}>
+                        </div>
+                        <div class="form-group">
+                            <label>Email</label>
+                            <input type="email" id="modalEmail" value="${pelanggan.email || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Telepon</label>
+                            <input type="tel" id="modalTelepon" value="${pelanggan.telepon || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>${isEdit ? 'Ganti Password (isi untuk mengganti)' : 'Password'}</label>
+                            <input type="password" id="modalPassword" ${isEdit ? '' : 'required'}>
+                        </div>
+                        <button type="submit" class="btn btn-primary">${isEdit ? 'Simpan Perubahan' : 'Tambah'}</button>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalContainer').innerHTML = modalHTML;
+            document.getElementById('pelangganModal').classList.remove('hidden');
+        }
+
+        function simpanPelanggan(e, id) {
+            e.preventDefault();
+            const isEdit = !!id;
+            
+            if (isEdit) {
+                const user = users.find(u => u.id === id);
+                user.nama = document.getElementById('modalNama').value;
+                user.email = document.getElementById('modalEmail').value;
+                user.telepon = document.getElementById('modalTelepon').value;
+                const newPass = document.getElementById('modalPassword').value;
+                if (newPass) user.password = newPass;
+            } else {
+                if (users.some(u => u.username === document.getElementById('modalUsername').value)) {
+                    alert('Username sudah digunakan!');
+                    return;
+                }
+                const newUser = {
+                    id: Date.now(),
+                    nama: document.getElementById('modalNama').value,
+                    username: document.getElementById('modalUsername').value,
+                    password: document.getElementById('modalPassword').value,
+                    email: document.getElementById('modalEmail').value,
+                    telepon: document.getElementById('modalTelepon').value,
+                    role: 'pelanggan'
+                };
+                users.push(newUser);
+            }
+            saveData();
+            closeModal();
+            loadAdminData();
+            alert(`Pelanggan berhasil di${isEdit ? 'update' : 'tambah'}!`);
+        }
+
+        function hapusPelanggan(id) {
+            if (confirm('Yakin ingin menghapus pelanggan ini? Semua transaksi terkait akan tetap tercatat.')) {
+                users = users.filter(u => u.id !== id);
+                saveData();
+                loadAdminData();
+            }
+        }
+
+        // --- CRUD PlayStation (Admin) ---
+
+        function showPSModal(id = null) {
+            const ps = id ? playStations.find(p => p.id === id) : {};
+            const isEdit = !!id;
+            
+            const modalHTML = `
+                <div class="modal" id="psModal" onclick="closeModal()">
+                    <form class="modal-content" onsubmit="simpanPS(event, ${id})" onclick="event.stopPropagation()">
+                        <h3 style="color: #667eea; margin-bottom: 20px;">${isEdit ? 'Edit PlayStation' : 'Tambah PlayStation Baru'}</h3>
+                        
+                        <div class="form-group">
+                            <label>Nomor PS</label>
+                            <input type="text" id="modalPSNomor" value="${ps.nomor || ''}" required>
+                        </div>
+                        <div class="form-group">
+                            <label>Jenis PS</label>
+                            <select id="modalPSJenis" required>
+                                <option value="PS4" ${ps.jenis === 'PS4' ? 'selected' : ''}>PS4</option>
+                                <option value="PS5" ${ps.jenis === 'PS5' ? 'selected' : ''}>PS5</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="btn btn-primary">${isEdit ? 'Simpan Perubahan' : 'Tambah'}</button>
+                    </form>
+                </div>
+            `;
+            document.getElementById('modalContainer').innerHTML = modalHTML;
+            document.getElementById('psModal').classList.remove('hidden');
+        }
+
+        function simpanPS(e, id) {
+            e.preventDefault();
+            const isEdit = !!id;
+            
+            if (isEdit) {
+                const ps = playStations.find(p => p.id === id);
+                ps.nomor = document.getElementById('modalPSNomor').value;
+                ps.jenis = document.getElementById('modalPSJenis').value;
+            } else {
+                const newPS = {
+                    id: Date.now(),
+                    nomor: document.getElementById('modalPSNomor').value,
+                    jenis: document.getElementById('modalPSJenis').value,
+                    status: 'tersedia'
+                };
+                playStations.push(newPS);
+            }
+            saveData();
+            closeModal();
+            loadAdminData();
+            alert(`PlayStation berhasil di${isEdit ? 'update' : 'tambah'}!`);
+        }
+
+        function hapusPS(id) {
+            if (confirm('Yakin ingin menghapus PS ini? Pastikan tidak ada rental aktif.')) {
+                playStations = playStations.filter(ps => ps.id !== id);
+                saveData();
+                loadAdminData();
+            }
+        }
+        
+        function updatePSStatus(id) {
+            const ps = playStations.find(p => p.id === id);
+            if (!ps) return;
+            
+            const newStatus = prompt(`Ubah status ${ps.nomor} saat ini (${ps.status.toUpperCase()}) ke status baru:\n1. Tersedia\n2. Disewa\n3. Maintenance`, ps.status);
+            
+            if (newStatus) {
+                const statusMap = {
+                    '1': 'tersedia',
+                    '2': 'disewa',
+                    '3': 'maintenance',
+                    'tersedia': 'tersedia',
+                    'disewa': 'disewa',
+                    'maintenance': 'maintenance'
+                };
+                
+                const statusKey = newStatus.toLowerCase();
+                if (statusMap[statusKey]) {
+                    ps.status = statusMap[statusKey];
+                    
+                    if (ps.status === 'tersedia') {
+                        const activeRental = rentals.find(r => r.psId === id && r.status === 'aktif');
+                        if (activeRental) {
+                            activeRental.status = 'dibatalkan';
+                            activeRental.tanggalKembali = new Date().toLocaleString('id-ID');
+                            alert('Perhatian: Rental aktif pada unit ini juga diubah menjadi "Dibatalkan".');
+                        }
+                    }
+                    
+                    saveData();
+                    loadAdminData();
+                } else {
+                    alert('Status tidak valid!');
+                }
+            }
+        }
+        
+        function closeModal() {
+            document.getElementById('modalContainer').innerHTML = '';
+        }
+
+        // --- Initial Load ---
+        document.addEventListener('DOMContentLoaded', () => {
+            document.getElementById('strukModal').style.display = 'none'; 
+            showTab('login');
+        });
+    </script>
+</body>
+</html>
